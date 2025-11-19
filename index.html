@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>FestChain Demo — Offline</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 18px; max-width:900px; margin:auto; }
+    header { display:flex; align-items:center; gap:12px; }
+    h1 { margin: 0; font-size: 20px; }
+    .panel { border:1px solid #ddd; padding:12px; border-radius:8px; margin-top:12px; background:#fafafa;}
+    label { display:block; margin-top:8px; font-weight:600; }
+    input, button { padding:8px; margin-top:6px; }
+    .card { border:1px solid #eee; padding:8px; margin:8px 0; border-radius:6px; }
+    #eventsList .card { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+    small { color:#666; }
+    .status { margin-top:8px; color:green; font-weight:600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FestChain — Offline Demo</h1>
+    <small>Ganache RPC → http://127.0.0.1:7545</small>
+  </header>
+
+  <div class="panel" id="adminPanel">
+    <h3>Admin (create event)</h3>
+    <label>Title <input id="evTitle" placeholder="Rock Night"></label>
+    <label>Date  <input id="evDate" placeholder="Nov 25, 6pm"></label>
+    <label>Capacity <input id="evCap" type="number" placeholder="50"></label>
+    <button id="createBtn">Create Event (admin)</button>
+    <div class="status" id="adminStatus"></div>
+    <p><small>Use console: <code>setActiveAccount(0)</code> then click Create</small></p>
+  </div>
+
+  <div class="panel">
+    <h3>Events</h3>
+    <div id="eventsList">Loading events…</div>
+  </div>
+
+  <div class="panel">
+    <h3>Demo Controls</h3>
+    <p>
+      Active account index: <input id="acctIndex" type="number" value="0" style="width:80px"> 
+      <button id="setAcctBtn">Set Active Account</button>
+    </p>
+    <p>
+      <small>Tip: use account 0 as admin (deployer), account 1 as attendee.</small>
+    </p>
+    <div id="demoStatus" class="status"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // wire UI to functions in app.js
+    document.getElementById('createBtn').addEventListener('click', async () => {
+      const t = document.getElementById('evTitle').value || 'Demo Event';
+      const d = document.getElementById('evDate').value || 'TBD';
+      const c = parseInt(document.getElementById('evCap').value) || 50;
+      document.getElementById('adminStatus').innerText = 'Creating event...';
+      await createEvent(t, d, c);
+      document.getElementById('adminStatus').innerText = 'Created (check Ganache)';
+    });
+
+    document.getElementById('setAcctBtn').addEventListener('click', () => {
+      const idx = parseInt(document.getElementById('acctIndex').value || '0');
+      setActiveAccount(idx);
+      document.getElementById('demoStatus').innerText = 'Active account set to index ' + idx;
+    });
+
+    // After app.js loads, re-render events every 2s (small auto refresh)
+    setInterval(() => {
+      if (typeof loadEvents === 'function') loadEvents();
+    }, 2000);
+  </script>
+</body>
+</html>
